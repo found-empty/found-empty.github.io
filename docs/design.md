@@ -17,6 +17,7 @@ From the review of [PR #2](https://github.com/found-empty/found-empty.github.io/
 - **Logos:** the maintainer supplies the Found Empty logo; mutant_strain keeps its own picture logo.
 - **News is built from GitHub releases.**
 - **Light and dark follow the system, with an override,** the same on every site, emptyproof's included.
+- **The address is foundempty.com.** GitHub Pages uses an organization site's custom domain [for all its project sites](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages), so emptyproof's site moves from `found-empty.github.io/emptyproof/` to `foundempty.com/emptyproof/`. That takes one emptyproof change (`SITE` in `project_validator/addresses.py`, the project reports' badge endpoints, README and docs links) and a check that published badges still resolve. The README of emptywatch, one_more_warning and found_silent link to found-empty.com, with a hyphen, and change to foundempty.com. If found-empty.com is the maintainer's too, it redirects to foundempty.com.
 - **emptyproof should check that every data and documentation file is linted.** It doesn't fully yet: [emptyproof#978](https://github.com/found-empty/emptyproof/issues/978).
 
 ## Proposed
@@ -61,7 +62,7 @@ It is versioned by tag. It is also a composite GitHub Action that copies its fil
 - **emptyproof:** its HTML report must stay one offline file, so it keeps a committed copy in `project_validator/views/assets/`, as now. `theme.css` and `theme.js` become the theme's files, and a CI job runs the action at the pinned SHA and fails if the copy differs, so a Dependabot bump fails until the copy is refreshed. `site.css` keeps only what emptyproof alone has (the Checks page, the support matrix, the reports). `tests/build_site.py` follows the shared header and footer, says "emptyproof" instead of "project_validator" in titles, and adds the family links (Found Empty, the other tools). Its report colours move to the shared palette, so every tool shows a pass, a warning or a failure alike.
 - **The other tools,** when they get a site: whatever generator suits them, with the same action.
 
-Rejected: one reusable workflow that builds every site (the sites differ: emptyproof generates pages from its own code), and a stylesheet linked from found-empty.com (breaks the offline report, and a theme change reaches every site untested).
+Rejected: one reusable workflow that builds every site (the sites differ: emptyproof generates pages from its own code), and a stylesheet linked from foundempty.com (breaks the offline report, and a theme change reaches every site untested).
 
 ### Colour
 
@@ -97,7 +98,7 @@ One column of prose at most 50rem wide inside a 72rem frame. A top bar with the 
 The page follows `prefers-color-scheme` until the visitor picks light or dark with the toggle in the top bar. `theme.js`, one small file in the theme repository, does three things:
 
 - **Before first paint** it sets the saved choice on `<html>`; it is inlined in `<head>`, ahead of the stylesheet, so there is no flash of the other theme.
-- **It remembers the choice** in `localStorage`, under one key on every site. All the sites share one origin (found-empty.github.io, or the custom domain once set), so one choice holds on all of them. Where storage is refused, the choice lasts until the page is left.
+- **It remembers the choice** in `localStorage`, under one key on every site. All the sites share one origin (foundempty.com), so one choice holds on all of them. Where storage is refused, the choice lasts until the page is left.
 - **Without JavaScript** the page follows the system setting, and the toggle stays hidden: the script reveals it.
 
 emptyproof judges `theme.js` as product JavaScript wherever it is committed, so the theme repository meets the whole JavaScript bar for it: eslint with `--max-warnings 0`, prettier, tests in Chromium, Firefox and WebKit (Playwright), branch coverage, StrykerJS with a break threshold, and the rest, as emptyproof's own `web/` does. In emptyproof it is the committed copy, judged by emptyproof's existing gates. Here it is never committed.
@@ -151,7 +152,6 @@ The home page says the tools are one family. It says they share one engine only 
 
 ## Not decided yet
 
-- **The address.** found-empty.com, which the tool READMEs link to (today it points to a parking service), now or later. GitHub Pages uses an organization site's custom domain [for all its project sites](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages), so emptyproof's site would move from `found-empty.github.io/emptyproof/` to `found-empty.com/emptyproof/`. emptyproof hard-codes the old address (`SITE` in `project_validator/addresses.py`, the project reports' badge endpoints, README and docs links): the switch needs one emptyproof change, and a check that published badges still resolve. Later means the same change with more old links out there. emptyproof.com, also mentioned, doesn't resolve in DNS today; if it is to serve emptyproof's site, that repository would set it as its own custom domain, which overrides the organization's.
 - **The generator.** Proposed: Hugo, the least to own.
 
   | | Deploys on Pages | Theming | What it adds to the repository | emptyproof reads it as |
