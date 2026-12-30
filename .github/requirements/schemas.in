@@ -1,0 +1,3 @@
+# What checks the data files: their syntax, and Dependabot's schema.
+check-jsonschema==0.40.0
+taplo==0.9.3

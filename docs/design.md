@@ -1,6 +1,6 @@
 # Found Empty website design
 
-Status: design, for review. Nothing here is built yet. Each proposal gives its reason; the ones marked **to review** are choices for the maintainer.
+Status: a basic site is built, with Hugo: home, tools and About, following the system's light or dark setting. The news, the shared theme repository and the light and dark switch are not built yet. Each proposal gives its reason; the ones marked **to review** are choices for the maintainer.
 
 ## Decided
 

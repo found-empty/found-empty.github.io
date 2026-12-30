@@ -1,0 +1,19 @@
+{{ define "main" }}
+{{- $found := where hugo.Data.tools.tools "id" .File.ContentBaseName }}
+{{- if not $found }}{{ errorf "data/tools.toml has no tool %q" .File.ContentBaseName }}{{ end }}
+{{- with index $found 0 }}
+<article class="prose">
+  <h1>{{ .name }}</h1>
+  <p class="lead">{{ .tagline }}</p>
+  <p class="status">{{ .status }}</p>
+  {{ $.Content }}
+  <ul class="links">
+    <li><a class="button" href="{{ .repository }}">Repository</a></li>
+    {{- range .links }}
+    <li><a class="button" href="{{ .url }}">{{ .name }}</a></li>
+    {{- end }}
+    <li><a class="button" href="{{ .repository }}/issues">Issues and feedback</a></li>
+  </ul>
+</article>
+{{- end }}
+{{ end }}

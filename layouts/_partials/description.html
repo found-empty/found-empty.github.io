@@ -1,0 +1,3 @@
+{{- $found := .Description -}}
+{{- with .File }}{{ range where hugo.Data.tools.tools "id" .ContentBaseName }}{{ $found = .tagline }}{{ end }}{{ end -}}
+{{- $found | default site.Params.description -}}

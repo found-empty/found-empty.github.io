@@ -1,0 +1,9 @@
+baseURL = "https://found-empty.com/"
+locale = "en"
+title = "Found Empty"
+disableKinds = ["taxonomy", "term", "rss"]
+enableGitInfo = true
+
+[params]
+description = "A family of tools that check whether a project's safety gates actually do anything."
+repository = "https://github.com/found-empty/found-empty.github.io"

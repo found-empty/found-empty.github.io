@@ -1,0 +1,89 @@
+name: pages
+
+# Builds and checks the site on every pull request, and publishes it to https://found-empty.com from main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# One deployment at a time, and never cancelled: a cancelled one leaves the site in an unknown state.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Each page says which commit last changed it.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Pinned by hand: Dependabot does not update it.
+      - name: Install Hugo
+        env:
+          VERSION: 0.173.0
+          SHA256: 9fbb26f0856f77526827852818a34afd336b7739cbb48a9780177741dd596f22
+        run: |
+          archive="$RUNNER_TEMP/hugo.tar.gz"
+          curl --fail --silent --show-error --location --output "$archive" \
+            "https://github.com/gohugoio/hugo/releases/download/v${VERSION}/hugo_${VERSION}_linux-amd64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum --check
+          mkdir "$RUNNER_TEMP/bin"
+          tar --extract --gzip --file "$archive" --directory "$RUNNER_TEMP/bin" hugo
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # Adobe's releases, by commit: source-sans 3.052R and source-code-pro 2.042R-u/1.062R-i/1.026R-vf.
+      - name: Download the fonts
+        env:
+          SANS: https://raw.githubusercontent.com/adobe-fonts/source-sans/ed1808970eb3c7301c9a523bee26473ba0bb62fa
+          CODE: https://raw.githubusercontent.com/adobe-fonts/source-code-pro/d3f1a5962cde503f9409c21e58527611d4a19ef1
+        run: |
+          mkdir -p static/fonts
+          cd static/fonts
+          curl --fail --silent --show-error \
+            --output source-sans.woff2 "$SANS/WOFF2/VF/SourceSans3VF-Upright.ttf.woff2" \
+            --output source-sans-LICENSE.md "$SANS/LICENSE.md" \
+            --output source-code-pro.woff2 "$CODE/WOFF2/VF/SourceCodeVF-Upright.ttf.woff2" \
+            --output source-code-pro-LICENSE.md "$CODE/LICENSE.md"
+          sha256sum --check <<'SUMS'
+          5f16566f7a40d39b339ad26be151fa5a1ab1f0c2574c7a2e619765584a1acbd8  source-sans.woff2
+          89ad2c4f66dd29127527493e729c31e731f111cf10faf5774c3db9275ed0c22c  source-sans-LICENSE.md
+          d95dc751b4d82141259f5c00c9838addaadd3b4eac30dd7db4a0da4921d77792  source-code-pro.woff2
+          7c940e28a5388e9bba866cf0e408edda45fe0899ba98665b8f6ab31dc5e4b8ff  source-code-pro-LICENSE.md
+          SUMS
+
+      - name: Build the site
+        run: hugo build --minify --panicOnWarning
+
+      # Every link between the pages resolves; links.yml checks those to the web weekly.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress --include-fragments --root-dir ${{ github.workspace }}/public 'public/**/*.html'
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: public
+
+  deploy:
+    name: deploy to GitHub Pages
+    # A pull request only checks that the site builds.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

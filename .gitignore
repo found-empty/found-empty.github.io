@@ -1,0 +1,5 @@
+# What the build writes, and the fonts it downloads
+public/
+resources/
+.hugo_build.lock
+static/fonts/

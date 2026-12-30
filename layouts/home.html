@@ -1,0 +1,10 @@
+{{ define "main" }}
+<div class="hero prose">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+</div>
+<section aria-labelledby="tools">
+  <h2 id="tools">The tools</h2>
+  {{ partial "cards.html" . }}
+</section>
+{{ end }}
