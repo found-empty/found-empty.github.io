@@ -1,0 +1,56 @@
+# Each tool's facts, once: the home page's cards and the tool pages read them.
+
+[[tools]]
+id = "emptyproof"
+name = "emptyproof"
+tagline = "Are your project's practices enforced, or only present?"
+status = "In development"
+repository = "https://github.com/found-empty/emptyproof"
+
+[[tools.links]]
+name = "Documentation"
+url = "https://found-empty.com/emptyproof/"
+
+[[tools.links]]
+name = "Try it in your browser"
+url = "https://found-empty.com/emptyproof/app/"
+
+[[tools]]
+id = "mutant-strain"
+name = "mutant_strain"
+tagline = "Mutation testing for C++: do your tests notice when the code is wrong?"
+status = "Alpha"
+repository = "https://github.com/found-empty/mutant_strain"
+
+[[tools]]
+id = "one-more-warning"
+name = "One More Warning"
+tagline = "Your build is clean. Now turn on one more warning."
+status = "In development"
+repository = "https://github.com/found-empty/one_more_warning"
+
+[[tools.links]]
+name = "Design"
+url = "https://github.com/found-empty/one_more_warning/blob/main/docs/design.md"
+
+[[tools]]
+id = "found-silent"
+name = "Found Silent"
+tagline = "Count every way your codebase silences its own checks."
+status = "Design stage"
+repository = "https://github.com/found-empty/found_silent"
+
+[[tools.links]]
+name = "Design"
+url = "https://github.com/found-empty/found_silent/blob/main/docs/design.md"
+
+[[tools]]
+id = "emptywatch"
+name = "emptywatch"
+tagline = "Your CI can fail the build. Does your repository actually let it?"
+status = "Design stage"
+repository = "https://github.com/found-empty/emptywatch"
+
+[[tools.links]]
+name = "Design, in review"
+url = "https://github.com/found-empty/emptywatch/pull/2"

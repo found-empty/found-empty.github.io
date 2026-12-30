@@ -1,0 +1,9 @@
+<ul class="cards">
+  {{- range hugo.Data.tools.tools }}
+  <li class="card">
+    <h3><a href="{{ printf "/tools/%s/" .id | relURL }}">{{ .name }}</a></h3>
+    <p>{{ .tagline }}</p>
+    <p class="status">{{ .status }}</p>
+  </li>
+  {{- end }}
+</ul>

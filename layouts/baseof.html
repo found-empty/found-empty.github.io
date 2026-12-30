@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ partial "description.html" . }}">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="{{ .Title }}">
+  <meta property="og:description" content="{{ partial "description.html" . }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+  {{ with resources.Get "css/site.css" | minify | fingerprint -}}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top">
+    <div class="frame">
+      <a class="brand" href="{{ "/" | relURL }}">Found Empty</a>
+      <nav aria-label="Main">
+        <a href="{{ "/tools/" | relURL }}"{{ if eq .Section "tools" }} aria-current="true"{{ end }}>Tools</a>
+        <a href="{{ "/about/" | relURL }}"{{ if eq .RelPermalink ("/about/" | relURL) }} aria-current="page"{{ end }}>About</a>
+        <a href="https://github.com/found-empty">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="frame">
+    {{ block "main" . }}{{ end }}
+  </main>
+  <footer>
+    <div class="frame">
+      <nav aria-label="The tools">
+        {{- range hugo.Data.tools.tools }}
+        <a href="{{ printf "/tools/%s/" .id | relURL }}">{{ .name }}</a>
+        {{- end }}
+      </nav>
+      <p>
+        <a href="{{ site.Params.repository }}/blob/main/LICENSE">Public domain</a>
+        {{- with .GitInfo }} · last changed in <a href="{{ site.Params.repository }}/commit/{{ .Hash }}">{{ .AbbreviatedHash }}</a>{{ end }}
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,95 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  documents:
+    name: documents and data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          requirements: schemas
+
+      - name: Check the data files
+        run: |
+          taplo check hugo.toml "data/*.toml"
+          check-jsonschema --builtin-schema vendor.dependabot .github/dependabot.yml
+
+  ci-lint:
+    name: ci lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          requirements: ci-lint
+
+      # actionlint checks run: scripts with the runner's shellcheck.
+      - name: Lint the workflows
+        run: actionlint
+
+      - name: Audit the workflows for security problems
+        run: zizmor --format=github .github
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  secret-scanning:
+    name: secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commits of a push or pull request are scanned, so their history is needed.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The action runs the latest TruffleHog image unless told which: pin it to the release's digest. Update it
+      # together with the action.
+      - name: Scan the new commits for secrets
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        with:
+          version: 3.99.8@sha256:674b2f187620a19df77f44cf9a7d77efcc581a5662accef2f2739cbb46ba4a3a
+          extra_args: --results=verified,unknown
+
+  emptyproof:
+    name: emptyproof
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: found-empty/emptyproof
+          ref: main
+          path: emptyproof
+
+      - uses: ./.github/actions/setup-python-deps
+
+      - name: Install emptyproof
+        run: python -m pip install ./emptyproof
+
+      - name: Check this site's practices
+        run: emptyproof --strict --exclude emptyproof .
